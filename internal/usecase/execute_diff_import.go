@@ -35,7 +35,7 @@ func (u *ExecuteDiffImportUseCase) Execute(requests []ImportRequest) ImportResul
 	destCounts := map[string]int{}
 
 	for _, req := range requests {
-		if err := fileutil.MoveFileToFolder(req.FilePath, req.DestFolder); err != nil {
+		if _, err := fileutil.MoveFileToFolder(req.FilePath, req.DestFolder); err != nil {
 			result.Failed++
 			result.Errors = append(result.Errors, err.Error())
 			if u.fileLog {
