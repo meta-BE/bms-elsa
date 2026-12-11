@@ -110,14 +110,22 @@
     try {
       const result = await ExecuteImport(toImport)
       importResult = result
-      // 導入成功分をリストから除去
-      const importedPaths = new Set(toImport.map(c => c.filePath))
-      candidates = candidates.filter(c => !importedPaths.has(c.filePath))
+      // 失敗分は理由を確認して対処できるようリストに残す
+      const failedPaths = new Set(result.failedPaths || [])
+      const donePaths = new Set(toImport.map(c => c.filePath).filter(p => !failedPaths.has(p)))
+      candidates = candidates.filter(c => !donePaths.has(c.filePath))
     } catch (e: any) {
       console.error('ExecuteImport failed:', e)
     } finally {
       importing = false
     }
+  }
+
+  function importResultSummary(result: app.DiffImportResultDTO): string {
+    const parts = [`${result.success}件成功`]
+    if (result.skipped > 0) parts.push(`${result.skipped}件スキップ`)
+    if (result.failed > 0) parts.push(`${result.failed}件失敗`)
+    return parts.join(', ')
   }
 
   function handleStopEstimate() {
@@ -302,10 +310,7 @@
       {/if}
       {#if importResult}
         <span class="text-xs text-success">
-          導入完了: {importResult.success}件成功
-          {#if importResult.failed > 0}
-            , {importResult.failed}件失敗
-          {/if}
+          導入完了: {importResultSummary(importResult)}
         </span>
       {/if}
       {#if candidates.length > 0}
