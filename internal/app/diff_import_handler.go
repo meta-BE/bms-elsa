@@ -27,9 +27,11 @@ type DiffImportCandidateDTO struct {
 
 // DiffImportResultDTO はフロントエンドに返す導入結果
 type DiffImportResultDTO struct {
-	Success int      `json:"success"`
-	Failed  int      `json:"failed"`
-	Errors  []string `json:"errors"`
+	Success     int      `json:"success"`
+	Skipped     int      `json:"skipped"`
+	Failed      int      `json:"failed"`
+	FailedPaths []string `json:"failedPaths"`
+	Errors      []string `json:"errors"`
 }
 
 type DiffImportHandler struct {
@@ -161,9 +163,11 @@ func (h *DiffImportHandler) ExecuteImport(candidates []DiffImportCandidateDTO) D
 	}
 	result := h.executeUC.Execute(requests)
 	return DiffImportResultDTO{
-		Success: result.Success,
-		Failed:  result.Failed,
-		Errors:  result.Errors,
+		Success:     result.Success,
+		Skipped:     result.Skipped,
+		Failed:      result.Failed,
+		FailedPaths: result.FailedPaths,
+		Errors:      result.Errors,
 	}
 }
 
